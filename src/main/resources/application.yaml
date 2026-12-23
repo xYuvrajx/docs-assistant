@@ -4,12 +4,35 @@ spring:
   application:
     name: docs-assistant
   datasource:
-    url: jdbc:postgresql://localhost:${POSTGRES_PORT}/${POSTGRES_DB}
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
+  http:
+    clients:
+      connect-timeout: 5s
+      read-timeout: 30s
   mvc:
     problemdetails:
       enabled: true
 
 server:
   port: ${SERVER_PORT:8093}
+
+# callers send it as X-Api-Key, to authenticate callers
+api-key: ${API_KEY}
+
+gemini:
+  api-key: ${GEMINI_API_KEY}
+  # vectors from different models can't be compared: empty the documents table if you change this
+  embedding-model: gemini-embedding-2
+  answer-model: gemini-3.5-flash-lite
+
+# files to answer from, as repo/branch/path
+docs:
+  projects:
+    payments:
+      - payments-platform/main/README.md
+      - payments-platform/main/docs/platform.html
+    feature-flags:
+      - feature-flags/main/README.md
+      - feature-flags/main/docs/platform.html
