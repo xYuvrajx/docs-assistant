@@ -1,0 +1,18 @@
+services:
+  postgres:
+    # Postgres 18 with the pgvector extension
+    image: pgvector/pgvector:pg18
+    container_name: docs-assistant-dev-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - docs-assistant-dev-postgres-data:/var/lib/postgresql
+
+volumes:
+  docs-assistant-dev-postgres-data:
+    name: docs-assistant-dev-postgres-data
+    labels: { keep: "true" }
