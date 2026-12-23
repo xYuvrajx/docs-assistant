@@ -1,0 +1,29 @@
+name: docs-assistant-native
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - pom.xml
+      - .mvn/**
+      - .github/workflows/docs-assistant-native.yml
+  workflow_dispatch:
+
+jobs:
+  build:
+    # binary must match the VM's glibc
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+      - run: ./mvnw -B -Pnative native:compile
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs-assistant
+          path: target/docs-assistant
+          retention-days: 7
