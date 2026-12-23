@@ -23,11 +23,11 @@ When someone asks a question:
 
 You need Java 25, Docker and a free [Gemini API key](https://aistudio.google.com/apikey).
 
-1. Copy `.env.example` to `.env`. Fill in `GEMINI_API_KEY`, and set `API_KEY` to any long random text.
+1. Copy `.env.example` to `.env.local`. Fill in `GEMINI_API_KEY`, and set `API_KEY` to any long random text.
 2. Start the database and the app:
 
    ```sh
-   docker compose up -d
+   docker compose --env-file .env.local up -d
    ./mvnw spring-boot:run
    ```
 
@@ -68,7 +68,10 @@ The endpoint returns `204` on success, `401` for a missing or incorrect key, or 
 | `ask` | The `/ask` endpoint: finds the closest chunks and gets the answer |
 | `doc` | Downloads, splits, saves and searches the docs |
 | `gemini` | Calls to Gemini for embeddings and answers |
+| `config` | Extra settings the native build needs |
 
 ## Built with
 
 Java 25, Spring Boot, PostgreSQL with pgvector, Flyway and Gemini.
+
+Every code change pushed to `main` is also built into a native Linux binary with GraalVM on GitHub Actions.
