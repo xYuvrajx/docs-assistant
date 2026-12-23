@@ -1,0 +1,47 @@
+name: publish-native-to-vm
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - pom.xml
+      - .mvn/**
+      - .github/workflows/publish-native-to-vm.yml
+  workflow_dispatch:
+
+concurrency:
+  group: publish-native-to-vm
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # binary must match the VM's glibc
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+      - run: ./mvnw -B -Pnative native:compile
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs-assistant
+          path: target/docs-assistant
+          retention-days: 7
+
+      # install script rolls back if the binary won't start
+      - name: Deploy to the VM
+        if: github.ref == 'refs/heads/main'
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/vm_key
+          chmod 600 ~/.ssh/vm_key
+          printf '%s\n' "$VM_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          gzip -c target/docs-assistant |
+            ssh -i ~/.ssh/vm_key -o BatchMode=yes ubuntu@92.4.94.120 'sudo /usr/local/sbin/docs-assistant-install'

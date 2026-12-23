@@ -74,4 +74,4 @@ The endpoint returns `204` on success, `401` for a missing or incorrect key, or 
 
 Java 25, Spring Boot, PostgreSQL with pgvector, Flyway and Gemini.
 
-Every code change pushed to `main` is also built into a native Linux binary with GraalVM on GitHub Actions.
+Every code change pushed to `main` is built into a native Linux binary with GraalVM on GitHub Actions, and installed on my VM.
