@@ -36,7 +36,7 @@ public class DocIndexer implements CommandLineRunner {
         reindex();
     }
 
-    // Startup and manual requests must not insert the same chunks at once.
+    // startup and manual requests must not insert the same chunks at once
     public synchronized boolean reindex() {
         boolean success = true;
         for (String project : docsProperties.projects().keySet()) {
@@ -57,7 +57,8 @@ public class DocIndexer implements CommandLineRunner {
     }
 
     private void index(String project, String path) throws InterruptedException {
-        List<Chunk> newChunks = docSplitter.split(path, gitHubClient.download(path));
+        // the same text twice under one heading is one chunk
+        List<Chunk> newChunks = docSplitter.split(path, gitHubClient.download(path)).stream().distinct().toList();
         List<Chunk> savedChunks = chunkRepository.findByPath(path);
         int added = 0;
         int deleted = 0;

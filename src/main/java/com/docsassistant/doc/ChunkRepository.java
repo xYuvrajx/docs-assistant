@@ -22,7 +22,7 @@ public class ChunkRepository {
                 .list();
     }
 
-    // <=> is the distance between two vectors, so the closest meaning comes first
+    // <=> is the distance between two vectors
     public List<Chunk> findClosest(String project, float[] embedding) {
         return jdbcClient.sql("SELECT path, heading, text FROM chunks WHERE project = ? ORDER BY embedding <=> ?::vector LIMIT 4")
                 .params(project, Arrays.toString(embedding))

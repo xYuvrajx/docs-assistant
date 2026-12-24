@@ -32,7 +32,7 @@ public class AskController {
 
     @PostMapping("/ask")
     public AskResponse ask(@RequestHeader(name = "X-Api-Key", required = false) String key, @Valid @RequestBody AskRequest request) {
-        if (!apiKey.equals(key)) {
+        if (apiKey.isBlank() || !apiKey.equals(key)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or wrong API key");
         }
         if (!docsProperties.projects().containsKey(request.project())) {

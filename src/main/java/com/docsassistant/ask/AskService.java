@@ -35,6 +35,11 @@ public class AskService {
                 %s
                 Question: %s
                 """.formatted(docs, question);
-        return geminiClient.generate(prompt);
+        String answer = geminiClient.generate(prompt);
+        // Gemini sends no text when it blocks a prompt
+        if (answer.isEmpty()) {
+            return "I can't answer that one.";
+        }
+        return answer;
     }
 }

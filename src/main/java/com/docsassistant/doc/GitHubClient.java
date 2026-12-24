@@ -2,6 +2,7 @@ package com.docsassistant.doc;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 @Component
 public class GitHubClient {
@@ -13,6 +14,10 @@ public class GitHubClient {
     }
 
     public String download(String path) {
-        return restClient.get().uri("/" + path).retrieve().body(String.class);
+        String content = restClient.get().uri("/" + path).retrieve().body(String.class);
+        if (content == null || content.isBlank()) {
+            throw new RestClientException("the file is empty");
+        }
+        return content;
     }
 }
