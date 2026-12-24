@@ -53,13 +53,14 @@ public class DocIndexer implements CommandLineRunner {
                 }
             }
         }
+        chunkRepository.deleteUnlisted(docsProperties.projects());
         return success;
     }
 
     private void index(String project, String path) throws InterruptedException {
         // the same text twice under one heading is one chunk
         List<Chunk> newChunks = docSplitter.split(path, gitHubClient.download(path)).stream().distinct().toList();
-        List<Chunk> savedChunks = chunkRepository.findByPath(path);
+        List<Chunk> savedChunks = chunkRepository.findByPath(project, path);
         int added = 0;
         int deleted = 0;
 
@@ -75,7 +76,7 @@ public class DocIndexer implements CommandLineRunner {
 
         for (Chunk chunk : savedChunks) {
             if (!newChunks.contains(chunk)) {
-                chunkRepository.delete(chunk);
+                chunkRepository.delete(project, chunk);
                 deleted++;
             }
         }

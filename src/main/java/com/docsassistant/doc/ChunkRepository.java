@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public class ChunkRepository {
@@ -15,9 +16,9 @@ public class ChunkRepository {
         this.jdbcClient = jdbcClient;
     }
 
-    public List<Chunk> findByPath(String path) {
-        return jdbcClient.sql("SELECT path, heading, text FROM chunks WHERE path = ?")
-                .param(path)
+    public List<Chunk> findByPath(String project, String path) {
+        return jdbcClient.sql("SELECT path, heading, text FROM chunks WHERE project = ? AND path = ?")
+                .params(project, path)
                 .query(Chunk.class)
                 .list();
     }
@@ -36,9 +37,19 @@ public class ChunkRepository {
                 .update();
     }
 
-    public void delete(Chunk chunk) {
-        jdbcClient.sql("DELETE FROM chunks WHERE path = ? AND heading = ? AND text = ?")
-                .params(chunk.path(), chunk.heading(), chunk.text())
+    public void delete(String project, Chunk chunk) {
+        jdbcClient.sql("DELETE FROM chunks WHERE project = ? AND path = ? AND heading = ? AND text = ?")
+                .params(project, chunk.path(), chunk.heading(), chunk.text())
+                .update();
+    }
+
+    // files taken off the list or moved to another project
+    public void deleteUnlisted(Map<String, List<String>> projects) {
+        List<Object[]> listed = projects.entrySet().stream()
+                .flatMap(project -> project.getValue().stream().map(path -> new Object[]{project.getKey(), path}))
+                .toList();
+        jdbcClient.sql("DELETE FROM chunks WHERE (project, path) NOT IN (:listed)")
+                .param("listed", listed)
                 .update();
     }
 }
