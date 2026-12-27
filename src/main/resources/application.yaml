@@ -27,8 +27,18 @@ gemini:
   embedding-model: gemini-embedding-2
   answer-model: gemini-3.5-flash-lite
 
-# files to answer from, as repo/branch/path
 docs:
+  # sent with every question: a search for "what is this app?" can miss the intro
+  about:
+    payments: >-
+      payments-by-yuvraj, a UPI-style wallet and payments platform with demo money. Customers pay each other and shops
+      with a PIN, merchants request, refund and get webhooks for payments, and a double-entry ledger records every movement.
+      Yuvraj Chaudhari, a software engineer in India, built it with Java, Spring Boot, PostgreSQL, Kafka, Redis and Next.js.
+    feature-flags: >-
+      feature-flags, a platform for turning features on or off in running Java apps without redeploying. Developers switch
+      flags and set targeting rules in a dashboard, and apps using the flag-client library get each change within a second.
+      Yuvraj Chaudhari, a software engineer in India, built it with Java, Spring Boot, PostgreSQL and Next.js.
+  # files to answer from, as repo/branch/path
   projects:
     payments:
       - payments-platform/main/README.md

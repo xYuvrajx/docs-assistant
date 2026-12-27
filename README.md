@@ -17,7 +17,7 @@ When someone asks a question:
 
 1. Gemini turns the question into an embedding too.
 2. PostgreSQL finds the 4 closest chunks.
-3. Gemini gets the question and those 4 chunks, and writes the answer.
+3. Gemini gets the question, a short description of the project and those 4 chunks, and writes the answer. Small talk gets a short reply, and questions about anything else a polite no.
 
 ## Run it
 
